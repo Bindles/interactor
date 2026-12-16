@@ -15,7 +15,8 @@ Online: [GitHub](https://github.com/Bindles/interactor) ·
 ## Status
 
 Version 0.1.0. One crate, no dependencies, tests on stable Rust.
-The core is framework-neutral. An Axum layer, an Iron battery and a
+The core is framework-neutral and enables `#![forbid(unsafe_code)]` and
+`#![warn(missing_docs)]`. An Axum layer, an Iron battery and a
 Laravel-shaped adapter are later cards.
 
 ## Rails to Rust
@@ -78,6 +79,23 @@ assert_eq!(ctx.into_state(), 500);
 - `Failure` carries an optional `error` key and an optional `message`, like the
   gem's `context.error` and `context.message`.
 
+## API
+
+`Context<S>` holds the shared state and optional `Failure`: `new(state)`,
+`state()`, `state_mut()`, `into_state()`, `success()`, `failure()` and
+`fail(failure)`. `Failure` has optional `error` and `message` fields, builders
+`new`, `error`, `message`, `with_error` and `with_message`, and conversions
+from `&str` and `String`.
+
+The `Interactor` trait has an associated `State` type, a required `call(&self,
+ctx) -> Result<(), Failure>`, and the default hooks `before`, `after`, `around`
+and `rollback`. `invoke(&step, state)` runs one step and returns its `Context`.
+
+`Organizer<S>` is built with `Organizer::new().with(step)`; `len`, `is_empty`
+and `call(ctx)` run the steps in order. A failure in step `i` records the
+failure and rolls back steps `0..i` in reverse order without allocating a list
+of completed steps.
+
 ## Limits
 
 - Hooks are trait methods, not registered lists. One `before` method can call
@@ -90,7 +108,7 @@ assert_eq!(ctx.into_state(), 500);
 ## Roadmap
 
 - Axum handler glue and an Iron battery card on the port board.
-- A `larevl-rs` adapter once the target crate exists.
+- A framework adapter crate once the target framework exists.
 
 ## Tests
 

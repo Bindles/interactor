@@ -24,6 +24,9 @@
 //! assert_eq!(ctx.into_state(), 2);
 //! ```
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use std::fmt;
 
 /// A failed interactor step.
@@ -248,18 +251,14 @@ impl<S> Organizer<S> {
     /// On failure the organizer stops, records the failure, and calls
     /// `rollback` on the completed steps in reverse order.
     pub fn call(&self, mut ctx: Context<S>) -> Context<S> {
-        let mut completed: Vec<&dyn Interactor<State = S>> = Vec::new();
-        for step in &self.steps {
+        for (index, step) in self.steps.iter().enumerate() {
             let step_ref: &dyn Interactor<State = S> = step.as_ref();
-            match run_step(step_ref, &mut ctx) {
-                Ok(()) => completed.push(step_ref),
-                Err(failure) => {
-                    ctx.record_failure(failure);
-                    for previous in completed.iter().rev() {
-                        previous.rollback(&mut ctx);
-                    }
-                    return ctx;
+            if let Err(failure) = run_step(step_ref, &mut ctx) {
+                ctx.record_failure(failure);
+                for previous in self.steps[..index].iter().rev() {
+                    previous.rollback(&mut ctx);
                 }
+                return ctx;
             }
         }
         ctx
