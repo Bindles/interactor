@@ -152,6 +152,11 @@ impl<S> Context<S> {
     }
 }
 
+/// The continuation that an [`Interactor::around`] wrapper calls.
+///
+/// Calling it runs `before`, `call` and, on success, `after`.
+pub type Next<'a, S> = dyn FnMut(&mut Context<S>) -> Result<(), Failure> + 'a;
+
 /// One step of work over a shared state.
 ///
 /// Hooks run in this order: `around` starts first and calls `next`, which runs
@@ -176,7 +181,7 @@ pub trait Interactor {
     fn around(
         &self,
         ctx: &mut Context<Self::State>,
-        next: &mut dyn FnMut(&mut Context<Self::State>) -> Result<(), Failure>,
+        next: &mut Next<'_, Self::State>,
     ) -> Result<(), Failure> {
         next(ctx)
     }

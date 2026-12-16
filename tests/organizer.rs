@@ -1,4 +1,4 @@
-use interactor::{invoke, Context, Failure, Interactor, Organizer};
+use interactor::{invoke, Context, Failure, Interactor, Next, Organizer};
 
 #[derive(Default)]
 struct State {
@@ -71,7 +71,7 @@ impl Interactor for Hooked {
     fn around(
         &self,
         ctx: &mut Context<State>,
-        next: &mut dyn FnMut(&mut Context<State>) -> Result<(), Failure>,
+        next: &mut Next<'_, State>,
     ) -> Result<(), Failure> {
         note(ctx, "around-before");
         let result = next(ctx);
