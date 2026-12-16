@@ -185,7 +185,7 @@ pub trait Interactor {
     fn rollback(&self, _ctx: &mut Context<Self::State>) {}
 }
 
-fn run_step<I: Interactor>(step: &I, ctx: &mut Context<I::State>) -> Result<(), Failure> {
+fn run_step<I: Interactor + ?Sized>(step: &I, ctx: &mut Context<I::State>) -> Result<(), Failure> {
     step.around(ctx, &mut |ctx| {
         step.before(ctx);
         let result = step.call(ctx);
