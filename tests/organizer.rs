@@ -195,7 +195,13 @@ fn organizer_stops_and_rolls_back_completed_steps_in_reverse() {
     );
     assert_eq!(ctx.state().value, 0);
     let log: Vec<&str> = ctx.state().log.iter().map(String::as_str).collect();
-    let expected = ["first", "second", "failing", "rollback-second", "rollback-first"];
+    let expected = [
+        "first",
+        "second",
+        "failing",
+        "rollback-second",
+        "rollback-first",
+    ];
     assert_eq!(log, expected);
 }
 
