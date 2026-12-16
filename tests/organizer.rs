@@ -68,11 +68,7 @@ impl Interactor for Hooked {
         note(ctx, "after");
     }
 
-    fn around(
-        &self,
-        ctx: &mut Context<State>,
-        next: &mut Next<'_, State>,
-    ) -> Result<(), Failure> {
+    fn around(&self, ctx: &mut Context<State>, next: &mut Next<'_, State>) -> Result<(), Failure> {
         note(ctx, "around-before");
         let result = next(ctx);
         note(ctx, "around-after");
